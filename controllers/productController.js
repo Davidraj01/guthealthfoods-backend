@@ -3,11 +3,27 @@ import Product from '../models/Product.js';
 const slugify = (s) =>
   s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
-// GET /api/products?category=laddu  — public, only active products
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// GET /api/products?category=laddu&q=cashew  — public, only active products
 export async function listProducts(req, res, next) {
   try {
     const filter = { isActive: true };
-    if (req.query.category && req.query.category !== 'all') filter.category = req.query.category;
+    if (req.query.category && req.query.category !== 'all') {
+      filter.category = String(req.query.category);
+    }
+
+    const rawQ = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (rawQ) {
+      const terms = rawQ
+        .slice(0, 80)
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((t) => new RegExp(escapeRegex(t), 'i'));
+
+      filter.$and = terms.map((rx) => ({ name: rx }));
+    }
+
     const products = await Product.find(filter).sort({ sortOrder: 1, createdAt: 1 });
     res.json(products);
   } catch (err) {

@@ -1,6 +1,6 @@
 // Usage: npm run seed
-// Wipes products and re-creates the 9 catalog items, and makes sure the admin user exists.
-// Prices are placeholders in INR — edit them in the Admin panel or MongoDB Atlas.
+// Seeds the 6 Gut Health Foods products from the WhatsApp Business catalog (+91 93457 51785),
+// with 100g and 200g pack options grouped cleanly inside each product card.
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import connectDB from './config/db.js';
@@ -8,140 +8,93 @@ import Product from './models/Product.js';
 import User from './models/User.js';
 
 const NO_OIL = 'Oil-free';
-const NO_FRY = 'No deep fry';
+const NO_FRY = 'Air roasted';
 const NO_SUGAR = 'No added sugar';
 
 const products = [
   {
     name: 'Pepper Cashew & Pumpkin Seed',
     category: 'roasted',
-    tagline: 'High-protein crunch, roasted dry.',
+    tagline: 'Broken cashews & pumpkin seeds, oil-free.',
     description:
-      'Broken cashews and pumpkin seeds dry-roasted with a pinch of black pepper. Crunchy, protein-rich and made without a drop of oil.',
+      'Dry-roasted broken cashews and pumpkin seeds tossed with black pepper and rock salt. Crunchy, protein-rich and made without a drop of oil.',
     ingredients: ['Broken Cashew', 'Pumpkin Seeds', 'Black Pepper', 'Rock Salt'],
     badges: [NO_OIL, NO_FRY, 'High protein'],
-    highlights: ['High in plant protein', 'Magnesium & zinc from pumpkin seeds', 'Oil-free roasted crunch'],
+    highlights: ['Made with broken cashews', 'Magnesium & zinc from pumpkin seeds', 'Oil-free roasted crunch'],
     variants: [
-      { label: '100g', price: 160 },
-      { label: '200g', price: 310 },
+      { label: '100g', price: 120, mrp: 150 },
+      { label: '200g', price: 260, mrp: 300 },
     ],
     featured: true,
   },
   {
-    name: 'Spicy Nuts and Seeds Mix',
+    name: 'Spicy Nuts & Seeds Mixture',
     category: 'roasted',
-    tagline: 'Five nuts & seeds, one spicy handful.',
+    tagline: 'Air-roasted peanuts, seeds & broken almonds.',
     description:
-      'A hearty ready-to-eat mixture of peanut, almond, sunflower and pumpkin seeds with sweet raisins and warm spices. Roasted, never fried.',
-    ingredients: ['Peanut', 'Almond', 'Sunflower Seeds', 'Pumpkin Seeds', 'Raisin', 'Spices'],
+      'Air-roasted peanuts, pumpkin seeds, broken almonds, sunflower seeds, raisins and warm spices. Ready-to-eat crunch with zero deep fry.',
+    ingredients: ['Peanut', 'Pumpkin Seeds', 'Broken Almond', 'Sunflower Seeds', 'Raisins', 'Spices'],
     badges: [NO_OIL, NO_FRY],
-    highlights: ['Healthy fats & fibre', 'Vitamin E from almonds & sunflower seeds', 'Perfect desk-drawer snack'],
+    highlights: ['Air-roasted, never fried', 'Balanced plant protein & fibre', 'Everyday desk-drawer snack'],
     variants: [
-      { label: '100g', price: 130 },
-      { label: '200g', price: 250 },
+      { label: '100g', price: 90, mrp: 110 },
+      { label: '200g', price: 180, mrp: 200 },
     ],
     featured: true,
   },
   {
-    name: 'Roasted Pepper Cashew',
+    name: 'Black Raisins and Flax Seeds',
     category: 'roasted',
-    tagline: 'Dry-roasted with black pepper. Zero oil.',
+    tagline: 'Flax seed, raisins & white sesame — no sugar.',
     description:
-      'Broken cashews dry-roasted with freshly ground black pepper. Buttery, peppery and completely oil-free.',
-    ingredients: ['Broken Cashew', 'Black Pepper', 'Rock Salt'],
-    badges: [NO_OIL, NO_FRY],
-    highlights: ['Heart-friendly fats', 'Copper & magnesium', 'Zero oil'],
+      'Naturally sweet mix of roasted flax seeds, black raisins and white sesame seeds. Simple, gut-friendly and made with zero added sugar.',
+    ingredients: ['Flax Seed', 'Black Raisins', 'White Sesame'],
+    badges: [NO_SUGAR, NO_OIL],
+    highlights: ['Sweets made of raisins alone', 'Rich in fibre & omega-3 (ALA)', 'No added sugar'],
     variants: [
-      { label: '100g', price: 170 },
-      { label: '200g', price: 330 },
+      { label: '100g', price: 80, mrp: 110 },
+      { label: '200g', price: 190 },
     ],
     featured: true,
-  },
-  {
-    name: 'Roasted Peanut',
-    category: 'roasted',
-    tagline: 'Simple, honest, dry-roasted.',
-    description: 'Classic peanuts, slow dry-roasted until golden. No oil, no frying, just crunch.',
-    ingredients: ['Peanut', 'Rock Salt'],
-    badges: [NO_OIL, NO_FRY, 'High protein'],
-    highlights: ['Plant protein', 'Niacin & folate', 'Budget-friendly everyday snack'],
-    variants: [
-      { label: '100g', price: 55 },
-      { label: '200g', price: 100 },
-    ],
-  },
-  {
-    name: 'Peanut Ball and Seeds Laddu',
-    category: 'laddu',
-    tagline: 'Naturally sweetened with dates.',
-    description:
-      'Soft laddus rolled from peanut, almond, seeds and dates. Sweetness comes only from dates and raisins. No sugar, no jaggery.',
-    ingredients: ['Peanut', 'Almond', 'Sunflower Seed', 'Flax Seed', 'Raisin', 'Dates'],
-    badges: [NO_SUGAR, NO_OIL],
-    highlights: ['Naturally sweetened', 'Omega-3 from flax seeds', 'Energy-dense and filling'],
-    variants: [
-      { label: '100g', price: 110 },
-      { label: '200g', price: 220 },
-    ],
-    featured: true,
-  },
-  {
-    name: 'Greengram Laddu',
-    category: 'laddu',
-    tagline: 'Moong goodness in a 20g bite.',
-    description:
-      'Soft laddus made with greengram, almonds, flax seeds, raisins and dates. Each laddu is 20g, so pick one to try or a pack to share.',
-    ingredients: ['Greengram', 'Almond', 'Flax Seed', 'Raisin', 'Dates'],
-    badges: [NO_SUGAR, NO_OIL],
-    highlights: ['Plant protein from moong', 'Fibre-rich', 'Gentle on the gut'],
-    variants: [
-      { label: '20g (1 laddu)', price: 25 },
-      { label: '100g (5 laddus)', price: 115 },
-      { label: '200g (10 laddus)', price: 220 },
-    ],
   },
   {
     name: 'Flax Seed Laddu',
     category: 'laddu',
-    tagline: 'Omega-3 laddus, no sugar.',
+    tagline: 'Omega-3 laddus, sweetened with raisins & dates.',
     description:
-      'Flax seeds and roasted gram bound with dates and almonds into a wholesome laddu. No added sugar.',
-    ingredients: ['Flax Seed', 'Roasted Gram', 'Almond', 'Dates', 'Raisin'],
+      'Wholesome handcrafted flax seed laddus made without refined sugar or jaggery. Naturally sweet, fibre-rich and filling.',
+    ingredients: ['Flax Seed', 'Raisins', 'Dates', 'Almond'],
     badges: [NO_SUGAR, NO_OIL],
-    highlights: ['Rich in omega-3 (ALA)', 'High fibre for digestion', 'Naturally sweet'],
-    variants: [
-      { label: '100g', price: 120 },
-      { label: '200g', price: 230 },
-    ],
-  },
-  {
-    name: 'Sprouted Dry Green Gram Mixture',
-    category: 'sprouted',
-    tagline: 'Sprouted first, then dry-roasted.',
-    description:
-      'Green gram is sprouted for easier digestion, then dry-roasted with almonds, raisins and light spices for a light, crunchy mixture.',
-    ingredients: ['Sprouted Green Gram', 'Almond', 'Raisin', 'Spices'],
-    badges: ['Sprouted', NO_OIL, NO_FRY],
-    highlights: ['Sprouting boosts digestibility', 'Light on the stomach', 'Protein and fibre'],
-    variants: [
-      { label: '100g', price: 100 },
-      { label: '200g', price: 195 },
-    ],
+    highlights: ['Rich in omega-3 (ALA)', 'High fibre for digestion', 'No added sugar'],
+    variants: [{ label: '200g', price: 150, mrp: 190 }],
     featured: true,
   },
   {
-    name: 'Flaxseed & Raisin Mix',
-    category: 'roasted',
-    tagline: 'Fibre, healthy fats and antioxidants.',
+    name: 'Green Gram Laddu',
+    category: 'laddu',
+    tagline: 'Green gram, almond & sunflower seeds.',
     description:
-      'Rich in fibre, healthy fats and natural antioxidants. Just roasted flax seeds and juicy raisins, a simple gut-friendly combo.',
-    ingredients: ['Flax Seeds', 'Raisins'],
-    badges: [NO_OIL, 'Gut friendly'],
-    highlights: ['Rich in fibre', 'Healthy omega-3 fats', 'Natural antioxidants'],
+      'Soft laddus crafted with green gram, almonds, sunflower seeds, flax seeds and natural sweetness. Gentle on the gut with zero added sugar.',
+    ingredients: ['Green Gram', 'Almond', 'Sunflower Seeds', 'Flax Seed', 'Raisins', 'Dates'],
+    badges: [NO_SUGAR, NO_OIL],
+    highlights: ['Plant protein from green gram', 'Fibre-rich everyday bite', 'No added sugar'],
+    variants: [{ label: '200g', price: 150, mrp: 190 }],
+    featured: true,
+  },
+  {
+    name: 'Peanuts Balls with Raisins & Dates',
+    category: 'laddu',
+    tagline: 'Peanut, sunflower & flax seeds bound by dates.',
+    description:
+      'Hand-rolled peanut energy balls with sunflower seeds, flax seeds, raisins and soft dates. Sweetened naturally — zero added sugar or oil.',
+    ingredients: ['Peanut', 'Sunflower Seeds', 'Flax Seed', 'Raisins', 'Dates'],
+    badges: [NO_SUGAR, NO_OIL],
+    highlights: ['Naturally sweetened by raisins & dates', 'Plant protein & omega-3', 'No added sugar'],
     variants: [
-      { label: '100g', price: 115 },
-      { label: '200g', price: 220 },
+      { label: '100g', price: 75, mrp: 110 },
+      { label: '200g', price: 150, mrp: 200 },
     ],
+    featured: true,
   },
 ];
 
@@ -155,7 +108,7 @@ async function run() {
   await Product.insertMany(
     products.map((p, i) => ({ ...p, slug: slugify(p.name), sortOrder: i }))
   );
-  console.log(`Seeded ${products.length} products`);
+  console.log(`Seeded ${products.length} products (with 100g & 200g variants combined) from WhatsApp catalog`);
 
   const email = (process.env.ADMIN_EMAIL || 'admin@guthealthfoods.com').toLowerCase();
   const existing = await User.findOne({ email });

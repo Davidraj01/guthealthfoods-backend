@@ -5,6 +5,7 @@ const variantSchema = new mongoose.Schema(
   {
     label: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 }, // in INR
+    mrp: { type: Number, min: 0 }, // optional strikethrough MRP in INR
     stock: { type: Number, default: 100, min: 0 },
   },
   { _id: true }
