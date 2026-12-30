@@ -7,6 +7,7 @@ import * as orders from '../controllers/orderController.js';
 import { login, me } from '../controllers/authController.js';
 import { subscribe } from '../controllers/subscriberController.js';
 import * as contact from '../controllers/contactController.js';
+import { chat } from '../controllers/chatController.js';
 
 const router = Router();
 
@@ -39,5 +40,8 @@ router.post('/subscribers', publicWriteLimiter, subscribe);
 router.post('/contact', publicWriteLimiter, contact.sendMessage);
 router.get('/contact', protect, contact.listMessages);
 router.patch('/contact/:id', protect, contact.toggleHandled);
+
+// Gemini AI chatbot
+router.post('/chat', publicWriteLimiter, chat);
 
 export default router;
