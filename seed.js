@@ -105,7 +105,7 @@ const products = [
     ingredients: ['Whole Cashew', 'Black Pepper', 'Rock Salt'],
     badges: [NO_OIL, NO_FRY, 'High protein'],
     highlights: ['Whole crunchy cashews', 'Freshly cracked black pepper', 'Zero oil, zero deep fry'],
-    variants: [{ label: '100g', price: 150 }],
+    variants: [{ label: '100g', price: 150, mrp: 180 }],
     featured: true,
   },
   {
@@ -117,7 +117,7 @@ const products = [
     ingredients: ['Peanut', 'Rock Salt'],
     badges: [NO_OIL, NO_FRY],
     highlights: ['Oil-free slow roast', 'Natural plant protein', '200g value pouch'],
-    variants: [{ label: '200g', price: 80 }],
+    variants: [{ label: '200g', price: 80, mrp: 100 }],
     featured: true,
   },
 ];
